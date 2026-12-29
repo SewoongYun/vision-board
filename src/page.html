@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&family=Gaegu:wght@700&family=East+Sea+Dokdo&family=Hi+Melody&family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Do+Hyeon&family=Permanent+Marker&family=Reenie+Beanie&family=DM+Serif+Display&family=Bodoni+Moda:opsz,wght@6..96,600&family=Abril+Fatface&family=Anton&family=Special+Elite&display=swap">
 <style>
 /* Hallmark v2.0.0 · shape: app screen · theme: custom (graphite table, white tray, tomato scissors) · scope: app */
-/* critique: board is the picture; one accent for save, add and the current choice; tools sit under the thumb */
+/* critique: board is the picture; one thing at a time: five jobs at rest, one strip for the piece in hand */
 /* waive: 24b (dense touch toolbar tuned to 44px targets) */
 /*__FONTS__*/
 :root{color-scheme:light dark;
@@ -42,42 +42,46 @@ header button{display:inline-flex;align-items:center;gap:7px;padding:0 11px;whit
 #sel button{position:absolute;width:44px;height:44px;padding:0;display:grid;place-items:center;pointer-events:auto;touch-action:none}
 #sel button::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px var(--mat-ink),0 2px 6px var(--drop)}
 #sel svg{position:relative;width:16px;height:16px;color:var(--on-hot);stroke-width:2.6}
-#hDel{left:-23px;top:-23px}#hTurn{right:-23px;bottom:-23px;cursor:grab}
+#hSize{right:-23px;bottom:-23px;cursor:nwse-resize}#hSize[data-c$=l]{right:auto;left:-23px}#hSize[data-c^=t]{bottom:auto;top:-23px}#hSize[data-c=tr] svg,#hSize[data-c=bl] svg{transform:scaleX(-1)}
 #toast{position:absolute;left:50%;bottom:14px;translate:-50% 0;max-width:calc(100% - 28px);width:max-content;background:var(--ink);color:var(--tray);padding:10px 16px;border-radius:var(--r);font-size:15px;pointer-events:none}
-#panel{background:var(--tray);border-top:1px solid var(--line);display:flex;flex-direction:column;height:clamp(236px,37dvh,330px)}
-#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));order:2;border-top:1px solid var(--line);padding:3px 6px max(3px,env(safe-area-inset-bottom))}
-#tabs button{padding:0;color:var(--soft);font-weight:500}
-#tabs [aria-selected=true]{color:var(--hot);font-weight:600}
-#body{flex:1;overflow:auto;padding:12px 16px 18px;overscroll-behavior:contain}
-#body section+section{margin-top:16px}
+#panel{background:var(--tray);border-top:1px solid var(--line);display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:calc(172px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+#strip{position:relative;display:flex;align-items:center;gap:8px;overflow:auto hidden;padding:7px 12px 3px;overscroll-behavior:contain;scrollbar-width:none}
+#strip>*{flex:none}#strip .hint{margin:auto;color:var(--soft);font-size:15px;text-align:center;flex:0 1 auto}
+#strip hr{width:1px;height:40px;border:0;margin:0 4px;background:var(--line)}
+#bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:0 6px 5px}
+#bar button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;padding:0;font-size:13px;line-height:1.2;white-space:nowrap}
+#bar [aria-pressed=true]{background:var(--well);color:var(--hot);font-weight:600}#bar .done{color:var(--hot);font-weight:600}
+#panel[data-m=main]{grid-template-rows:auto minmax(0,1fr)}#panel[data-m=main] #strip{padding:10px 12px 0}
+#panel[data-m=main] #bar button{font-size:14px;font-weight:500;gap:5px}
+#panel[data-m=main] #bar svg{width:54px;height:54px;padding:14px;border-radius:50%;background:var(--well)}
 h1,h2{text-wrap:balance}h2{font:600 15px/1.3 var(--ui);margin:0 0 8px}
 p{margin:0}.tip{color:var(--soft);font-size:14px}
-.big{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;margin-bottom:8px}
+.big{width:100%;min-height:54px;font-size:17px}
 .row{display:flex;flex-wrap:wrap;gap:7px}
-.slide{display:flex;gap:9px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:thin}
-.slide>*{flex:none}
 .chip{background:var(--well);border:1.5px solid transparent;padding:0 13px;font-size:15px}
 .chip[aria-pressed=true]{border-color:var(--hot);color:var(--hot);font-weight:600}
-.pic{display:grid;gap:4px;justify-items:center;padding:6px;background:var(--well);border:2px solid transparent;font-size:13px;line-height:1.25}
-.pic canvas{display:block}.pic canvas:not([style]){width:80px;height:112px}
+.pic{display:grid;gap:3px;justify-items:center;align-content:center;padding:4px 7px;min-height:92px;background:var(--well);border:2px solid transparent;font-size:13px;line-height:1.25}
+.pic canvas{display:block;width:58px;height:58px}
 .pic[aria-pressed=true]{border-color:var(--hot);color:var(--hot);font-weight:600}
-.dot{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
-.dot i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:block}
+.pic[data-a=style]{background:var(--line)}.pic[data-a=style] canvas{width:88px;height:66px}
+.face{font-size:23px;min-width:84px;min-height:62px;white-space:nowrap}
+.dot{width:46px;height:52px;padding:0;display:grid;place-items:center}
+.dot i{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 16px/1 var(--ui)}
 .dot[aria-pressed=true] i{box-shadow:0 0 0 2px var(--tray),0 0 0 4.5px var(--hot)}
-.dot i.no{background:linear-gradient(135deg,transparent 46%,var(--hot) 46% 54%,transparent 54%)}
-.two i{width:36px}
-.acts{display:flex;gap:4px;position:sticky;top:-12px;margin:-12px -16px 12px;padding:6px 10px;background:var(--tray);border-bottom:1px solid var(--line);z-index:1;overflow-x:auto}
-.acts button{flex:1 0 auto;display:grid;justify-items:center;align-content:center;font-size:13px;line-height:1.2;padding:3px 7px;min-height:48px}
-.acts .done{color:var(--hot);font-weight:600}
+.dot .nib{background:var(--well)}.nib b{border-radius:50%;background:var(--ink)}
+#strip .zoom{flex:1 1 auto;max-width:520px;margin:auto;padding:0 8px;text-align:center}
 input[type=text],textarea{width:100%;background:var(--well);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:46px;font-size:16px}
 textarea{resize:vertical;min-height:74px;display:block}
 input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
 label{display:block;font-weight:500;font-size:15px}
-.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px}
-.stk button{min-height:66px;padding:5px;background:var(--well);display:grid;place-items:center}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pair .big{margin:0;padding:0 8px}
-summary{min-height:44px;display:flex;align-items:center;color:var(--soft);font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.slide+.tip{margin-top:9px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-bottom:8px}
+.stk button{min-height:76px;padding:4px;background:var(--well);display:grid;place-items:center}
+#stkbody h3{font:600 15px/1.3 var(--ui);margin:14px 0 8px}#stkbody h3:first-child{margin-top:0}
+.top{display:flex;align-items:center;gap:8px}.top h2{margin:0 auto 0 0}
+#stkdlg .top{position:sticky;top:0;background:var(--tray);padding:12px 10px 8px 18px;z-index:1}#stkT{font:700 21px/1.3 var(--head)}#stkbody{padding:4px 18px 20px}
+#writedlg{margin-top:max(12px,env(safe-area-inset-top));max-width:560px}#wtext{font-size:20px;min-height:96px}
+#wlines{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}#wlines>*{flex:none}
+.pair{display:grid;grid-template-columns:1fr 2fr;gap:9px}
 #start,#pick{position:fixed;inset:0;z-index:4;overflow:auto}
 #start{color:var(--mat-ink);background:var(--mat);display:grid;align-content:center;justify-items:center;gap:clamp(20px,4dvh,40px);padding:28px 20px max(24px,env(safe-area-inset-bottom));overflow-x:clip}
 #fan{display:flex;align-items:center;justify-content:center;height:min(430px,42dvh)}
@@ -89,9 +93,10 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--soft);font-s
 .hello .quiet{color:var(--mat-ink)}#startmsg{min-height:26px}
 #pick{background:var(--tray);display:grid;align-content:start;gap:14px;padding:18px 16px 0}
 #pick>*{width:100%;max-width:1080px;margin-inline:auto}
-#pick .top{display:flex;align-items:center;gap:8px}#pick h2{font:700 clamp(21px,3.8vw,29px)/1.3 var(--head);letter-spacing:-.02em;margin:0 auto 0 0}
+#pick h2{font:700 clamp(21px,3.8vw,29px)/1.3 var(--head);letter-spacing:-.02em;margin:0 auto 0 0}
 #picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#picks[data-wide=a4l]{grid-template-columns:minmax(0,1fr)}
-#picks button{padding:0;border-radius:4px;box-shadow:0 3px 12px var(--drop);overflow:hidden;background:var(--well)}#picks canvas{display:block;width:100%;height:auto}
+#picks button{padding:0;border-radius:4px;font-size:15px;line-height:1.3;scroll-margin-top:12px}#picks canvas{display:block;width:100%;height:auto;margin-bottom:7px;border-radius:3px;background:var(--well);box-shadow:0 3px 12px var(--drop)}
+#picksize{align-items:center}#sizes{display:grid;gap:8px;margin-top:4px}
 #pick .foot{position:sticky;bottom:0;background:var(--tray);padding:10px 0 max(14px,env(safe-area-inset-bottom));box-shadow:0 0 0 16px var(--tray);clip-path:inset(0 -16px)}#pick .foot button{width:100%;margin:0}
 .quiet{color:var(--soft);text-decoration:underline;text-underline-offset:3px;padding:0 4px}
 dialog{border:0;padding:0;background:var(--tray);color:var(--ink);border-radius:14px;width:calc(100% - 24px);max-width:860px;max-height:calc(100dvh - 24px);overflow:auto}
@@ -102,19 +107,23 @@ dialog::backdrop{background:var(--veil)}
 #cutcv{display:block;margin:auto;max-width:100%;touch-action:none;border-radius:6px;background:var(--well)}
 #shot{display:block;margin:auto;max-width:100%;max-height:min(58dvh,560px);box-shadow:0 5px 20px var(--drop);-webkit-touch-callout:default}
 #shotbox{display:grid;place-items:center;min-height:220px;background:var(--well);border-radius:var(--r);padding:14px}
+.get{display:grid;gap:8px;font-weight:500;font-size:15px}#sendmsg[data-ok="1"]{color:var(--ink);background:var(--well);border-radius:var(--r);padding:10px 12px;font-size:16px;font-weight:600}
+@media(max-width:899px){#shot{max-height:32dvh}#shotbox{min-height:calc(32dvh + 20px);padding:10px}}
 #send{display:grid;gap:9px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(min-width:700px){#picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}#picks[data-wide=a4l]{grid-template-columns:repeat(2,minmax(0,1fr))}#pick{padding:26px 28px 0}#pick .foot button{width:auto;padding:0 34px;margin:auto}}
-@media(min-width:900px){
- #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 384px}header{grid-column:1/-1}
- #panel{height:auto;border-top:0;border-left:1px solid var(--line)}
- #tabs{order:0;border-top:0;border-bottom:1px solid var(--line);padding:5px 8px}#body{padding:18px 20px 28px}.acts{top:-18px;margin:-18px -20px 16px}
- .wrap{flex-wrap:wrap;overflow:visible}
- #body section+section{margin-top:22px}
+@media(min-width:900px),(max-height:520px) and (min-width:640px){
+ #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 372px}header{grid-column:1/-1}
+ #panel{height:auto;border-top:0;border-left:1px solid var(--line);grid-template-rows:auto minmax(0,1fr)}
+ #bar{order:-1;padding:8px;border-bottom:1px solid var(--line)}
+ #strip,#panel[data-m=main] #strip{flex-wrap:wrap;align-content:flex-start;overflow:hidden auto;padding:16px}
+ #strip .hint{margin:0;text-align:left}#strip hr{width:100%;height:1px;margin:4px 0}
+ #panel[data-m=main] #bar{grid-auto-flow:row;gap:4px;padding:14px}
+ #panel[data-m=main] #bar button{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:14px;font-size:18px;padding:6px 10px}
  .save{grid-template-columns:minmax(0,1fr) minmax(0,320px)}.save>h2{grid-column:1/-1}
 }
-@media(max-width:560px){header .t{display:none}header .hot .t{display:inline}h1{font-size:19px}header{padding-left:14px}}
-@media(max-height:520px) and (min-width:640px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 320px}header{grid-column:1/-1}#panel{height:auto;border-top:0;border-left:1px solid var(--line)}}
+@media(max-height:520px) and (min-width:640px){#app{grid-template-columns:minmax(0,1fr) 320px}#panel[data-m=main] #bar svg{width:40px;height:40px;padding:9px}#panel[data-m=main] #bar{padding:8px 14px;gap:2px;border:0}#panel[data-m=main] #bar button{min-height:46px;padding:2px 10px}#panel[data-m=main] #strip{display:none}}
+@media(max-width:560px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header{padding-left:6px}#bSave{margin-left:auto}}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(.96)}}
 @media(prefers-reduced-motion:reduce){*{transition:none;animation:none}}
 </style>
@@ -123,59 +132,75 @@ dialog::backdrop{background:var(--veil)}
 <svg hidden aria-hidden="true"><defs>
 <symbol id="undo" viewBox="0 0 24 24"><path d="M8 5 3.500 9.500 8 14M4 9.500h10a6 6 0 0 1 0 12h-3"/></symbol>
 <symbol id="redo" viewBox="0 0 24 24"><path d="m16 5 4.500 4.500L16 14M20 9.500H10a6 6 0 0 0 0 12h3"/></symbol>
-<symbol id="mix" viewBox="0 0 24 24"><path d="M3 7h3.500c4 0 6 10 10.500 10h4M3 17h3.500c1.600 0 2.800-1.500 3.900-3.300M13.500 9.200C14.500 7.900 15.600 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
 <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12M7 10.500l5 5 5-5M4 20h16"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M3 6.500h11M3 6.500v13h16V11M3 16l4.500-4.500 5 5M18.500 2.500v7M15 6h7"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-<symbol id="turn" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v5h-5"/></symbol>
-<symbol id="up" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM4 15V4h11"/></symbol>
+<symbol id="size" viewBox="0 0 24 24"><path d="M5 11V5h6M19 13v6h-6M5 5l14 14"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M4 4h11v11H4zM20 9v11H9"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM4 16V4h12M14 11v6M11 14h6"/></symbol>
 <symbol id="bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></symbol>
 <symbol id="ok" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
 <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20c3-6 5-3 6-1s3 1 4-1M9 13l8.500-8.500 3 3L12 16l-4 1z"/></symbol>
+<symbol id="type" viewBox="0 0 24 24"><path d="M5 7V4.500h14V7M12 4.500V19.500M9 19.500h6"/></symbol>
+<symbol id="aa" viewBox="0 0 24 24"><path d="M2.500 19 7.500 6l5 13M4.200 15h6.600M17.500 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM20.500 13v6"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><path d="M20.500 11.500a8.500 8.500 0 1 0-9 9c0-5 4-9 9-9ZM20.500 11.500l-9 9M8.500 9.500v.5M14 8v.5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 14h8M12 4v16M12 9.500h8"/></symbol>
+<symbol id="scis" viewBox="0 0 24 24"><path d="M6 9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM6 20a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM8 8l12 10M8 16 20 6"/></symbol>
+<symbol id="half" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 4v16M12 9h7M12 14.500h7"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 20 20M8 10.500h5M10.500 8v5"/></symbol>
+<symbol id="pal" viewBox="0 0 24 24"><path d="M12 3.500c4 4.500 6 7.300 6 10a6 6 0 0 1-12 0c0-2.700 2-5.500 6-10Z"/></symbol>
 </defs></svg>
 <section id="start" aria-label="시작" hidden>
  <div id="fan" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div>
  <div class="hello">
-  <h2>사진만 고르면 비전보드가 돼요</h2>
-  <p>알아서 오려 붙인 보드를 보고 마음에 드는 걸 고르세요.</p>
+  <h2 id="startT">사진만 고르면 비전보드가 돼요</h2>
+  <p id="startP">알아서 오려 붙인 보드 중에 마음에 드는 걸 고르세요.</p>
   <button class="hot" id="goPick"><svg class="i" aria-hidden="true"><use href="#plus"/></svg>사진 고르기</button>
+  <button class="hot" id="goOn" hidden>이어서 만들기</button>
   <p id="startmsg" role="status"></p>
-  <button class="quiet" id="goTry">예시로 먼저 해 보기</button>
+  <button class="quiet" id="goNew" hidden>새로 만들기</button>
  </div>
 </section>
 <section id="pick" aria-labelledby="pickT" hidden>
  <div class="top"><h2 id="pickT">마음에 드는 보드를 고르세요</h2><button id="pickX" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></div>
- <div class="row" id="picksize"></div>
+ <p class="tip" id="pickP">내가 쓴 글씨와 붙인 스티커는 그대로 있어요.</p>
  <div id="picks"></div>
+ <div id="sizes"><p class="tip">종이 모양 바꾸기</p><div class="row" id="picksize"></div></div>
  <div class="foot"><button class="chip big" id="pickMore">다른 보드 더 보기</button></div>
 </section>
 <div id="app">
  <header>
   <h1>비전보드 만들기</h1>
-  <button id="bUndo" aria-label="되돌리기"><svg class="i" aria-hidden="true"><use href="#undo"/></svg></button>
-  <button id="bRedo" aria-label="다시 하기"><svg class="i" aria-hidden="true"><use href="#redo"/></svg></button>
-  <button id="bMix" aria-label="다시 섞기"><svg class="i" aria-hidden="true"><use href="#mix"/></svg><span class="t">다시 섞기</span></button>
-  <button id="bSave" class="hot"><svg class="i" aria-hidden="true"><use href="#save"/></svg><span class="t">저장</span></button>
+  <button id="bUndo"><svg class="i" aria-hidden="true"><use href="#undo"/></svg>되돌리기</button>
+  <button id="bRedo" aria-label="다시 하기" hidden><svg class="i" aria-hidden="true"><use href="#redo"/></svg></button>
+  <button id="bSave" class="hot"><svg class="i" aria-hidden="true"><use href="#save"/></svg>저장</button>
   <claude-share></claude-share>
  </header>
  <main id="mat">
   <div id="stage">
    <canvas id="board" tabindex="0" role="application" aria-label="비전보드. 엔터 키로 조각을 차례로 고르고 화살표 키로 옮깁니다."></canvas>
    <div id="sel" hidden>
-    <button id="hDel" aria-label="지우기"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button>
-    <button id="hTurn" aria-label="끌어서 돌리고 크기 바꾸기"><svg class="i" aria-hidden="true"><use href="#turn"/></svg></button>
+    <button id="hSize" data-c="br" aria-label="끌어서 크기와 각도 바꾸기"><svg class="i" aria-hidden="true"><use href="#size"/></svg></button>
    </div>
   </div>
   <div id="toast" role="status" hidden></div>
  </main>
  <aside id="panel" aria-label="꾸미기 도구">
-  <div id="tabs" role="tablist"></div>
-  <div id="body"></div>
+  <div id="strip"></div>
+  <div id="bar"></div>
  </aside>
 </div>
 <input id="file" type="file" accept="image/*" multiple hidden>
+<dialog id="writedlg" aria-labelledby="writeT"><div class="dlg">
+ <h2 id="writeT">무슨 말을 쓸까요?</h2>
+ <textarea id="wtext" rows="2" aria-labelledby="writeT"></textarea>
+ <div class="row" id="wlines"></div>
+ <button class="quiet" id="wpen">손으로 쓰기</button>
+ <div class="pair"><button class="chip big" id="wno">취소</button><button class="hot big" id="wok">다 썼어요</button></div>
+</div></dialog>
+<dialog id="stkdlg" aria-labelledby="stkT">
+ <div class="top"><h2 id="stkT">스티커 고르기</h2><button id="stkX" aria-label="닫기"><svg class="i" aria-hidden="true"><use href="#x"/></svg></button></div>
+ <div id="stkbody"></div>
+</dialog>
 <dialog id="cutdlg" aria-labelledby="cutT"><div class="dlg">
  <h2 id="cutT">사람·사물만 오리기</h2>
  <p id="cutmsg" role="status"></p>
@@ -186,22 +211,20 @@ dialog::backdrop{background:var(--veil)}
  <h2 id="saveT">저장하기</h2>
  <div id="shotbox"><img id="shot" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" alt="완성한 비전보드 미리보기" hidden><p id="shotmsg" class="tip" role="status"></p></div>
  <div style="display:grid;gap:13px;align-content:start">
-  <div class="row" id="saveKind"></div>
   <div><label for="who">번호와 이름</label><input id="who" type="text" maxlength="30" autocomplete="off" placeholder="예: 12번 김하늘"></div>
   <div id="send" hidden>
    <div id="codebox" hidden><label for="code">학급 코드</label><input id="code" type="text" maxlength="30" autocomplete="off"></div>
    <button class="hot" id="sSend">선생님께 저장</button>
    <p class="tip" id="sendmsg" role="status"></p>
   </div>
-  <button class="hot" id="sPdf">PDF로 받기</button>
-  <button class="chip" id="sJpg">이미지로 받기</button>
-  <p class="tip" id="saveTip"></p>
-  <button class="quiet" id="sNo">닫기</button>
+  <div class="get"><p>내 기기에 받기</p><div class="row"><button class="hot" id="sJpg">그림</button><button class="chip" id="sAlt">휴대폰 배경화면</button><button class="chip" id="sPdf">PDF</button></div></div>
+  <p class="tip" id="saveTip" role="status"></p>
+  <div class="row"><button class="chip" id="sNo">계속 고치기</button><button class="quiet" id="sNew">새 비전보드 만들기</button></div>
  </div>
 </div></dialog>
 <dialog id="askdlg" aria-labelledby="askT"><div class="dlg">
  <h2 id="askT">모두 지우고 새로 시작할까요?</h2>
- <p>이 기기에 저장된 사진과 보드가 모두 지워집니다. 되돌릴 수 없어요.</p>
+ <p>이 기기에 있는 사진과 보드가 모두 지워지고, 되돌릴 수 없어요. 선생님께 이미 저장한 것은 그대로 있어요.</p>
  <div class="row"><button class="hot" id="askOk">모두 지우기</button><button class="chip" id="askNo">취소</button></div>
 </div></dialog>
 <script>
